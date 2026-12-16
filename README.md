@@ -107,9 +107,11 @@ Se você fizer um fork, a sincronização continua apontando para o Supabase des
 
 ### Por que tem uma tarefa automática no GitHub
 
-O plano grátis do Supabase pausa o projeto depois de 7 dias sem atividade. Para isso não acontecer, a tarefa [`manter-supabase-ativo`](.github/workflows/manter-supabase-ativo.yml) roda uma vez por dia no GitHub Actions e chama a função `manter_ativo()` do banco, que só responde `1` e não lê nem altera nenhum dado.
+O plano grátis do Supabase pausa o projeto depois de 7 dias sem atividade. Para isso não acontecer, a tarefa [`manter-supabase-ativo`](.github/workflows/manter-supabase-ativo.yml) roda uma vez por dia no GitHub Actions e chama a função `manter_ativo()` do banco. Ela grava a data numa tabela de uma linha só (`manter_ativo_log`), porque o Supabase só conta como atividade quando o banco trabalha de verdade. Nenhum dado de usuário é lido ou alterado.
 
-- Cada execução aparece na aba **Actions** do repositório. Se o projeto estiver pausado, ela falha e o GitHub avisa por e-mail.
+O Supabase não garante que isso basta: se o projeto pausar mesmo assim, entre no painel e clique em **Resume project** (dá para reativar até 90 dias depois da pausa, e os dados não se perdem).
+
+- Cada execução aparece na aba **Actions** do repositório. Se o projeto estiver pausado, ela falha, o GitHub avisa por e-mail e a própria execução diz o que fazer.
 - Dá para rodar na hora pelo botão **Run workflow**.
 - O GitHub desliga tarefas agendadas em repositórios sem nenhum commit por 60 dias. Ele avisa por e-mail antes, e para reativar basta um clique na aba **Actions**.
 

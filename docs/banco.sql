@@ -25,15 +25,32 @@ create policy "apagar os meus" on public.registros
 revoke all on public.registros from anon;
 grant select, insert, update, delete on public.registros to authenticated;
 
--- Função chamada uma vez por dia pela tarefa .github/workflows/manter-supabase-ativo.yml,
--- para o plano grátis não pausar o projeto por inatividade.
--- Não lê nem altera nenhum dado: só responde 1.
+-- Tarefa diária (.github/workflows/manter-supabase-ativo.yml) para o plano grátis não pausar o projeto.
+-- O Supabase só conta como atividade quando o banco trabalha de verdade, então a tarefa grava a
+-- data numa tabela de uma linha só. Nenhum dado de usuário é lido ou alterado.
+create table if not exists public.manter_ativo_log (
+  id smallint primary key default 1 check (id = 1),
+  ultima_vez timestamptz not null default now(),
+  vezes bigint not null default 0
+);
+
+alter table public.manter_ativo_log enable row level security;
+revoke all on public.manter_ativo_log from anon, authenticated;
+
+-- Roda com as permissões de quem criou (security definer): quem chama não acessa a tabela diretamente
 create or replace function public.manter_ativo()
 returns integer
 language sql
-stable
+volatile
+security definer
 set search_path = ''
-as $$ select 1 $$;
+as $$
+  insert into public.manter_ativo_log (id, ultima_vez, vezes)
+  values (1, now(), 1)
+  on conflict (id) do update
+    set ultima_vez = now(), vezes = public.manter_ativo_log.vezes + 1;
+  select 1;
+$$;
 
 revoke all on function public.manter_ativo() from public;
 grant execute on function public.manter_ativo() to anon;

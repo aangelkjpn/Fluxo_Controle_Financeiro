@@ -1,8 +1,9 @@
 name: Manter Supabase ativo
 
 # O plano grátis do Supabase pausa o projeto depois de 7 dias sem atividade.
-# Esta tarefa chama uma vez por dia a função manter_ativo() do banco, que só
-# responde 1 (não lê nem altera dados). Ela é criada pelo docs/banco.sql.
+# Esta tarefa chama uma vez por dia a função manter_ativo() do banco, que grava
+# a data numa tabela de uma linha só (o Supabase só conta como atividade quando
+# o banco trabalha de verdade). Ela é criada pelo docs/banco.sql.
 # Se o projeto estiver pausado, a execução falha e o GitHub avisa por e-mail.
 
 on:
@@ -27,3 +28,8 @@ jobs:
             -d '{}'
           echo
           echo "Supabase respondeu: projeto ativo."
+
+      - name: O que fazer se falhou
+        if: failure()
+        run: |
+          echo "::error::Não deu para acessar o Supabase. Se o erro acima for 'Could not resolve host', o projeto foi pausado: entre em supabase.com, abra o projeto e clique em Resume project. Dá para reativar até 90 dias depois da pausa."
